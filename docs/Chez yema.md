@@ -1,49 +1,70 @@
-# Chez yema
+# Chez Yema - Core Technical Specification & Source of Truth
 
-Beta version.  
-Shez-yema is a food application,where we have 3 mobile applications: the chef, the drivers, the client, and a web application for the admin of the system. 
+**Project State:** Beta Version / Monolith Architecture
+**Target System:** 3 Mobile Applications (Client, Cuisto, Driver) + 1 Integrated Web Admin Portal.
 
-## The workflow
+---
 
-#### The client 
+## 1. Architecture Principles (N-Layer & Clean Code)
 
-To join the app as a user, you sign-up with your email or your phone number.  
-Each user will join the app as a client, and he has the ability to apply to become a chef or delivery man.  
-The client  can go to the store and order food.  
-There's two MODES to order : 
+The codebase strictly follows an **N-Layer Architecture** pattern tailored for a Next.js App Router monolith, adhering to Clean Code principles (Single Responsibility, Separation of Concerns).
 
-* Order now : include the food that’s ready to be delivered   
-* Reserve : include the food that is not ready on the same day but it will be cooked on the next 3 days 
+* **Presentation Layer (Controllers):** 
+  * *Mobile APIs:* Resides in `src/app/api/*`. Handles HTTP requests, extracts JWTs, parses input via Zod, and returns JSON. Contains **zero** business logic.
+  * *Admin Web UI:* Resides in `src/app/(admin)/*`. Handles React Server Components and UI rendering.
+* **Business Logic Layer (Services):** Resides in `src/modules/*`. Contains the core rules of the application (e.g., calculating margins, assigning drivers). It is completely decoupled from HTTP request/response objects.
+* **Data Access Layer (Repositories):** Resides in `src/db/*`. The exclusive layer for database transactions using Drizzle ORM. The Service layer calls this layer; it never writes raw SQL itself.
+* **Centralized Theming Engine:** UI styling is strictly governed by CSS variables defined in a global stylesheet and mapped through Tailwind CSS. Hardcoding hex colors or pixel values in components is forbidden to ensure instant, app-wide theme reskins.
 
-On both of the two modes the client can filter the food by city and chef and category.  
-can pay cash or you can pay by credit card.  
-All the users can apply to become driver or chafe ,they should just fill out the form and submit the required documents. 
+---
 
-#### Admin: 
+## 2. Authentication & RBAC Engine (Additive Roles)
 
-Admin manage the clients and the chiefs and the drivers :   
-The request of the drivers and the chefs will be sent to the admin to verify and approve it. 
+* **Identity Provider:** Supabase Auth (JWT).
+* **Additive Role Paradigm:** Roles are not mutually exclusive. They are stored as an array in the user's JWT `app_metadata`.
+  * *Default State:* A database trigger automatically assigns `['client']` upon registration.
+  * *Admin Seeding:* A backend seeder script injects `['admin']` for system operators.
+  * *Upgrades:* When an application is approved, the new role is appended via the Supabase Admin API. A user can hold `['client', 'cuisto', 'driver']` simultaneously.
+* **Gateway Validation:** The Next.js `middleware.ts` intercepts all API and Dashboard traffic, decoding the JWT to verify the `app_metadata.roles` array contains the required permission before allowing traffic into the Presentation Layer.
 
-#### the chef 
+---
 
-Can create dishes for the same day or schedule them for the next 3 days,then publish them on the store.   
-Can publish dishes to the store with his price, and the application automatically adds the profit margin to the original price.  
-Every chef has a chef wallet,it’s in-app balance, which is used to cover platform service fees to schedule dishes or accept orders. 
+## 3. System Workflows & Business Logic
 
-#### The driver 
+### 3.1 The Client Domain
+* **Identity & Lifecycle:** Registers via Email/Phone. Holds the baseline `client` role. Can submit verification documents to request `cuisto` or `driver` status without losing their client capabilities.
+* **Dual-Mode Purchasing Engine:**
+  * **Order Now Mode:** Immediate consumption. Queries active, in-stock inventory for the current day.
+  * **Reserve Mode:** Scheduled ordering. Browses inventory scheduled for the upcoming 3-day window.
+* **Catalog Discovery:** Filtered strictly by three indices: `City`, `Cuisto ID`, and `Food Category`.
 
-Resaving the nearest order, he picks the other from the chef, pays the dish if it's in cash, but if it is by card he will pick it and deliver it to the client without paying anything.
+### 3.2 The Admin Domain
+* **Scope of Access:** Internal operators use the Next.js Web App. Evaluates the `admin` role in `app_metadata`.
+* **Verification Desk:** Reviews incoming `onboarding_applications`. Triggers the Service Layer to append `cuisto` or `driver` roles and initialize profiles upon approval.
 
-## Tech Stack
+### 3.3 The Cuisto (Chef) Domain
+* **Portion Scheduler:** Manages a 72-hour rolling window for instant or scheduled portions.
+* **Automated Margin Calculator:** Cuistos submit a `base_price`. The Service Layer applies the platform profit margin formula before saving/displaying the `calculated_price` to clients.
+* **The Wallet Ledger:** Bound to a transactional ledger (`cuisto_wallet`). A minimal balance configuration is required to publish inventory or accept orders.
 
-| Category | Technology/Framework |
-| :---- | :---- |
-| Framework | Next.js (App Router) |
-| Language | TypeScript (strict) |
-| Auth (Identity) | Supabase auth |
-| Auth (Authorization) | RBAC |
-| Database | PostgreSQL via Supabase |
-| ORM | Drizzle ORM |
-| UI | shadcn/ui \+ Tailwind CSS v4 |
-| Validation | Zod |
+### 3.4 The Driver Domain
+* **Geofenced Dispatching:** Orders match the nearest active, available driver profile via coordinates.
+* **Physical Settlement Routing:**
+  * **Card Paradigm:** Pure logistics. Zero physical capital changes hands.
+  * **Cash Paradigm:** Driver pays the cuisto the base price upon kitchen pickup, then collects the final calculated total from the client at drop-off.
+
+---
+
+## 4. Definitive Tech Stack
+
+| Layer | Component | Implementation Strategy |
+| :--- | :--- | :--- |
+| **Framework** | Next.js (App Router) | Serves the Admin UI and the Mobile APIs in one monolith. |
+| **Runtime** | Node.js | Underlying server environment for Next.js and background processes. |
+| **Language** | TypeScript | Configured with strict compiler parameters across all layers. |
+| **Identity/Auth** | Supabase Auth | Manages JWTs and Additive Roles via Custom Claims. |
+| **Database** | PostgreSQL | Multi-tenant relational engine hosted securely on Supabase. |
+| **Database ORM** | Drizzle ORM | Provides declarative schema tracking and type-safe data access. |
+| **Frontend UI** | shadcn/ui + Tailwind CSS v4 | Centralized styling via CSS variables (e.g., `--primary`). |
+| **Data Validation**| Zod | Runtime contract schemas used symmetrically for APIs and DB. |
 
