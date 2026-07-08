@@ -1,0 +1,1003 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "Chez Yemma",
+    "languages": ["TypeScript", "TSX", "CSS", "SQL"],
+    "frameworks": ["Next.js 16", "Supabase", "Drizzle ORM", "Tailwind CSS"],
+    "description": "A food delivery platform admin panel built with Next.js 16, featuring role-based access control (client, chef, driver, admin), Supabase authentication, Drizzle ORM for database operations, and a mobile API layer for client/chef/driver apps.",
+    "analyzedAt": "2026-06-18T18:15:00.000Z",
+    "gitCommitHash": "b3dfc9d81c8d9a3929fb0fc5003eb2425481a4b4"
+  },
+  "nodes": [
+    {
+      "id": "file:app/layout.tsx",
+      "type": "file",
+      "name": "Root Layout",
+      "filePath": "app/layout.tsx",
+      "summary": "Next.js root layout component that wraps all pages with Geist font configuration and HTML metadata. Sets up the global CSS and provides the document structure.",
+      "tags": ["layout", "entry-point", "font-config"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/page.tsx",
+      "type": "file",
+      "name": "Home Page",
+      "filePath": "app/page.tsx",
+      "summary": "Default Next.js landing page with template content. Displays the Next.js logo and links to documentation and Vercel deployment.",
+      "tags": ["page", "landing", "placeholder"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/globals.css",
+      "type": "file",
+      "name": "Global Styles",
+      "filePath": "app/globals.css",
+      "summary": "Global CSS importing Tailwind CSS directives and defining theme variables for light and dark mode color schemes.",
+      "tags": ["styles", "theme", "tailwind"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/unauthorized/page.tsx",
+      "type": "file",
+      "name": "Unauthorized Page",
+      "filePath": "app/unauthorized/page.tsx",
+      "summary": "403 error page displayed when a non-admin user tries to access admin routes. Shows 'Access Denied' message with a link back to the login page.",
+      "tags": ["page", "error", "authorization", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/admin/login/page.tsx",
+      "type": "file",
+      "name": "Admin Login Page",
+      "filePath": "app/admin/login/page.tsx",
+      "summary": "Server component rendering the admin login page with decorative background blobs, branding, and the LoginForm client component. Sets SEO metadata.",
+      "tags": ["page", "auth", "admin", "login"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/admin/login/LoginForm.tsx",
+      "type": "file",
+      "name": "Login Form Component",
+      "filePath": "app/admin/login/LoginForm.tsx",
+      "summary": "Client component implementing the admin sign-in form. Uses React 19 useActionState for form submission with the signInWithPassword server action. Includes email/password fields with validation error display and a loading spinner.",
+      "tags": ["component", "client-component", "form", "auth"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/admin/login/login.css",
+      "type": "file",
+      "name": "Login Styles",
+      "filePath": "app/admin/login/login.css",
+      "summary": "Extensive CSS styling for the admin login page including glassmorphism card design, animated background blobs, form inputs, error states, and responsive layout with dark theme.",
+      "tags": ["styles", "login", "glassmorphism", "animation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/admin/(protected)/layout.tsx",
+      "type": "file",
+      "name": "Admin Protected Layout",
+      "filePath": "app/admin/(protected)/layout.tsx",
+      "summary": "Server component that guards all admin routes. Verifies Supabase auth session and admin role, then renders the admin shell with sidebar navigation (Dashboard, Users, Chefs, Drivers, Orders) and user profile display with sign-out.",
+      "tags": ["layout", "admin", "auth-guard", "rbac", "sidebar"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/admin/(protected)/actions.ts",
+      "type": "file",
+      "name": "Admin Auth Actions",
+      "filePath": "app/admin/(protected)/actions.ts",
+      "summary": "Server actions for admin authentication. signInWithPassword validates credentials via Zod, authenticates with Supabase, verifies admin role from the profiles table, and redirects to the dashboard. signOut invalidates the session and redirects to login.",
+      "tags": ["server-action", "auth", "validation", "rbac"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/admin/(protected)/admin.css",
+      "type": "file",
+      "name": "Admin Panel Styles",
+      "filePath": "app/admin/(protected)/admin.css",
+      "summary": "CSS for the admin panel shell including the fixed sidebar navigation, main content area, user avatar, sign-out button, and responsive sidebar behavior with dark theme.",
+      "tags": ["styles", "admin", "sidebar", "responsive"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/admin/(protected)/dashboard/page.tsx",
+      "type": "file",
+      "name": "Admin Dashboard",
+      "filePath": "app/admin/(protected)/dashboard/page.tsx",
+      "summary": "Admin dashboard page displaying a personalized welcome message and a stats grid with placeholder cards for Total Clients, Active Chefs, Active Drivers, and Orders Today. Stats are not yet wired to real data.",
+      "tags": ["page", "admin", "dashboard", "stats"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/api/auth/me/route.ts",
+      "type": "file",
+      "name": "GET /api/auth/me",
+      "filePath": "app/api/auth/me/route.ts",
+      "summary": "API route handler returning the authenticated user's profile. Used by mobile apps (Client, Chef, Driver) to bootstrap after sign-in. Validates Bearer token via getMobileUser helper and fetches profile from the database.",
+      "tags": ["api", "route-handler", "auth", "mobile"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/api/auth/apply/route.ts",
+      "type": "file",
+      "name": "POST /api/auth/apply",
+      "filePath": "app/api/auth/apply/route.ts",
+      "summary": "API route for role application. Lets authenticated clients apply to become a chef or driver. Validates the request with Zod, checks current role (only clients can apply), updates optional profile fields, and returns a pending status. Actual role change requires admin approval.",
+      "tags": ["api", "route-handler", "auth", "role-application", "mobile"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:app/api/auth/profile/route.ts",
+      "type": "file",
+      "name": "PATCH /api/auth/profile",
+      "filePath": "app/api/auth/profile/route.ts",
+      "summary": "API route for profile updates. Allows authenticated users to update their own profile fields (full_name, phone, avatar_url, city) via PATCH. Users cannot change their own role. Validates with Zod and requires at least one field.",
+      "tags": ["api", "route-handler", "profile", "mobile"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:proxy.ts",
+      "type": "file",
+      "name": "Proxy (Middleware)",
+      "filePath": "proxy.ts",
+      "summary": "Next.js 16 proxy (replacement for middleware.ts). Refreshes Supabase auth session cookies, guards /admin/* routes by redirecting unauthenticated users to login and non-admin users to /unauthorized. Redirects logged-in admins from the login page to the dashboard.",
+      "tags": ["middleware", "proxy", "auth-guard", "routing", "rbac"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/supabase/server.ts",
+      "type": "file",
+      "name": "Supabase Server Client",
+      "filePath": "lib/supabase/server.ts",
+      "summary": "Creates a Supabase client for server-side use (Server Components, Server Actions, Route Handlers). Automatically reads and writes auth cookies from the Next.js cookie store.",
+      "tags": ["supabase", "auth", "server", "cookies"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/supabase/client.ts",
+      "type": "file",
+      "name": "Supabase Browser Client",
+      "filePath": "lib/supabase/client.ts",
+      "summary": "Creates a Supabase client for Client Components. Marked 'use client'. Primarily for real-time subscriptions or client-side auth state listeners.",
+      "tags": ["supabase", "auth", "client", "browser"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/supabase/middleware.ts",
+      "type": "file",
+      "name": "Session Updater",
+      "filePath": "lib/supabase/middleware.ts",
+      "summary": "Refreshes the Supabase auth session cookie on every request. Called from proxy.ts. Creates a server client with dual cookie writing (request + response) to maintain session freshness.",
+      "tags": ["supabase", "auth", "session", "middleware", "cookies"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/api/mobile-auth.ts",
+      "type": "file",
+      "name": "Mobile Auth Helper",
+      "filePath": "lib/api/mobile-auth.ts",
+      "summary": "Validates Bearer tokens sent from mobile apps. Creates a stateless Supabase client (no cookies — mobile uses JWT directly) and verifies the user. Returns the authenticated user or a 401 NextResponse.",
+      "tags": ["auth", "mobile", "jwt", "token-validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/db/schema.ts",
+      "type": "file",
+      "name": "Database Schema",
+      "filePath": "lib/db/schema.ts",
+      "summary": "Drizzle ORM schema definitions. Defines the 'profiles' table with UUID primary key, role enum (client/chef/driver/admin), profile fields (fullName, phone, avatarUrl, city), and timestamps. Exports TypeScript types for Profile, NewProfile, and Role.",
+      "tags": ["schema", "database", "drizzle", "types", "rbac"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/db/queries.ts",
+      "type": "file",
+      "name": "Database Queries",
+      "filePath": "lib/db/queries.ts",
+      "summary": "Data access layer with read operations. getProfileById fetches a user's full profile by Supabase Auth UUID. getUserRole fetches only the role for lightweight guard checks in the proxy and route handlers.",
+      "tags": ["queries", "database", "drizzle", "data-access"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/db/index.ts",
+      "type": "file",
+      "name": "Database Connection",
+      "filePath": "lib/db/index.ts",
+      "summary": "Initializes the PostgreSQL connection using the postgres.js driver with Supabase's transaction-mode pooling (port 6543, prepare disabled). Exports the Drizzle ORM instance with the schema.",
+      "tags": ["database", "connection", "drizzle", "postgres"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:drizzle.config.ts",
+      "type": "config",
+      "name": "Drizzle Kit Config",
+      "filePath": "drizzle.config.ts",
+      "summary": "Drizzle Kit configuration for schema migrations. Points to the schema file, sets PostgreSQL dialect, and reads database URL from environment variables.",
+      "tags": ["config", "drizzle", "migrations"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:next.config.ts",
+      "type": "config",
+      "name": "Next.js Config",
+      "filePath": "next.config.ts",
+      "summary": "Next.js configuration file. Currently empty with no custom config options set.",
+      "tags": ["config", "nextjs"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tsconfig.json",
+      "type": "config",
+      "name": "TypeScript Config",
+      "filePath": "tsconfig.json",
+      "summary": "TypeScript compiler configuration targeting ES2017 with strict mode, bundler module resolution, react-jsx, incremental compilation, and the @/* path alias mapping to project root.",
+      "tags": ["config", "typescript", "paths"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:postcss.config.mjs",
+      "type": "config",
+      "name": "PostCSS Config",
+      "filePath": "postcss.config.mjs",
+      "summary": "PostCSS configuration integrating @tailwindcss/postcss for Tailwind CSS v4 processing.",
+      "tags": ["config", "postcss", "tailwind"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:eslint.config.mjs",
+      "type": "config",
+      "name": "ESLint Config",
+      "filePath": "eslint.config.mjs",
+      "summary": "ESLint flat config extending eslint-config-next for Next.js-specific linting rules.",
+      "tags": ["config", "eslint", "linting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "Package Manifest",
+      "filePath": "package.json",
+      "summary": "NPM package manifest defining the chez-yemma project with scripts (dev, build, start, lint), runtime deps (Next.js 16, Supabase SSR, Drizzle ORM, Zod, postgres), and dev deps (Tailwind CSS v4, TypeScript, ESLint).",
+      "tags": ["config", "dependencies", "npm"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.env.local",
+      "type": "config",
+      "name": "Environment Variables",
+      "filePath": ".env.local",
+      "summary": "Local environment variables file containing Supabase connection credentials (URL, anon key, service role key) and PostgreSQL database URL.",
+      "tags": ["config", "environment", "secrets"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README",
+      "filePath": "README.md",
+      "summary": "Default Next.js create-next-app README with instructions for running the dev server and links to Next.js documentation and Vercel deployment.",
+      "tags": ["docs", "readme"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/mobile-auth.md",
+      "type": "document",
+      "name": "Mobile Auth Documentation",
+      "filePath": "docs/mobile-auth.md",
+      "summary": "Comprehensive documentation for the mobile API authentication system. Covers the auth flow, API endpoints (/api/auth/me, /api/auth/apply, /api/auth/profile), request/response formats, and integration guides for Flutter/React Native.",
+      "tags": ["docs", "mobile", "api", "auth"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "Agent Rules",
+      "filePath": "AGENTS.md",
+      "summary": "Instructions for AI coding agents noting that this project uses a non-standard Next.js version with breaking changes. Directs agents to read docs in node_modules/next/dist/docs/.",
+      "tags": ["docs", "ai-agents"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/001_profiles_and_trigger.sql:profiles",
+      "type": "table",
+      "name": "Profiles Table Migration",
+      "filePath": "supabase/migrations/001_profiles_and_trigger.sql",
+      "summary": "SQL migration creating the profiles table with RBAC roles enum, Row Level Security policies (own read/update, admin read/update all), auto-profile creation trigger on auth.users insert, and auto-update of updated_at column.",
+      "tags": ["migration", "sql", "rbac", "rls", "trigger", "supabase"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app/admin/(protected)/actions.ts:signInWithPassword",
+      "type": "function",
+      "name": "signInWithPassword",
+      "filePath": "app/admin/(protected)/actions.ts",
+      "summary": "Server action for admin sign-in. Validates email/password with Zod, authenticates via Supabase Auth, verifies the 'admin' role in profiles table, and redirects to /admin/dashboard. Signs out non-admin users after successful auth.",
+      "tags": ["server-action", "auth", "admin", "validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/admin/(protected)/actions.ts:signOut",
+      "type": "function",
+      "name": "signOut",
+      "filePath": "app/admin/(protected)/actions.ts",
+      "summary": "Server action that invalidates the Supabase session and redirects to /admin/login.",
+      "tags": ["server-action", "auth", "signout"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/supabase/server.ts:createClient",
+      "type": "function",
+      "name": "createClient (Server)",
+      "filePath": "lib/supabase/server.ts",
+      "summary": "Creates a server-side Supabase client that reads/writes auth cookies via the Next.js cookie store. Used in Server Components, Server Actions, and Route Handlers.",
+      "tags": ["supabase", "auth", "server", "factory"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/supabase/client.ts:createClient",
+      "type": "function",
+      "name": "createClient (Browser)",
+      "filePath": "lib/supabase/client.ts",
+      "summary": "Creates a browser-side Supabase client using createBrowserClient from @supabase/ssr. For use in Client Components.",
+      "tags": ["supabase", "auth", "client", "factory"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/supabase/middleware.ts:updateSession",
+      "type": "function",
+      "name": "updateSession",
+      "filePath": "lib/supabase/middleware.ts",
+      "summary": "Refreshes Supabase auth session cookies on every request. Creates a server client with dual cookie writing (request for downstream + response for browser). Called from proxy.ts.",
+      "tags": ["supabase", "auth", "session", "middleware"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/api/mobile-auth.ts:getMobileUser",
+      "type": "function",
+      "name": "getMobileUser",
+      "filePath": "lib/api/mobile-auth.ts",
+      "summary": "Validates Bearer tokens from mobile app requests. Creates a stateless Supabase client (no cookies) and calls getUser(). Returns the authenticated user object or a 401 NextResponse.",
+      "tags": ["auth", "mobile", "jwt", "validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/db/queries.ts:getProfileById",
+      "type": "function",
+      "name": "getProfileById",
+      "filePath": "lib/db/queries.ts",
+      "summary": "Fetches a user's full profile by Supabase Auth UUID. Used by Server Components and Server Actions to enrich the authenticated user data.",
+      "tags": ["query", "database", "profile"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/db/queries.ts:getUserRole",
+      "type": "function",
+      "name": "getUserRole",
+      "filePath": "lib/db/queries.ts",
+      "summary": "Lightweight query fetching only the role for a given user ID. Used by the proxy and route guards for quick permission checks.",
+      "tags": ["query", "database", "rbac", "guard"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:proxy.ts:proxy",
+      "type": "function",
+      "name": "proxy",
+      "filePath": "proxy.ts",
+      "summary": "Main proxy function (Next.js 16 middleware replacement). Refreshes session, guards admin routes, and handles login page redirect logic.",
+      "tags": ["middleware", "proxy", "auth-guard", "routing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:app/api/auth/me/route.ts:GET",
+      "type": "endpoint",
+      "name": "GET /api/auth/me",
+      "filePath": "app/api/auth/me/route.ts",
+      "summary": "Returns the authenticated user's profile with role, name, phone, avatar, and city. Used by all mobile apps to bootstrap after sign-in.",
+      "tags": ["endpoint", "get", "auth", "profile", "mobile"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:app/api/auth/apply/route.ts:POST",
+      "type": "endpoint",
+      "name": "POST /api/auth/apply",
+      "filePath": "app/api/auth/apply/route.ts",
+      "summary": "Lets clients apply to become a chef or driver. Validates request, checks role eligibility (clients only), and returns a pending status. Admin approval required for actual role change.",
+      "tags": ["endpoint", "post", "role-application", "mobile"],
+      "complexity": "complex"
+    },
+    {
+      "id": "endpoint:app/api/auth/profile/route.ts:PATCH",
+      "type": "endpoint",
+      "name": "PATCH /api/auth/profile",
+      "filePath": "app/api/auth/profile/route.ts",
+      "summary": "Updates the authenticated user's profile fields (full_name, phone, avatar_url, city). Users cannot change their own role. Requires at least one field.",
+      "tags": ["endpoint", "patch", "profile", "mobile"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app/layout.tsx",
+      "target": "file:app/globals.css",
+      "type": "imports",
+      "label": "imports global styles",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/login/page.tsx",
+      "target": "file:app/admin/login/LoginForm.tsx",
+      "type": "imports",
+      "label": "imports LoginForm component",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/login/page.tsx",
+      "target": "file:app/admin/login/login.css",
+      "type": "imports",
+      "label": "imports login styles",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/login/LoginForm.tsx",
+      "target": "file:app/admin/(protected)/actions.ts",
+      "type": "imports",
+      "label": "imports signInWithPassword action",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/layout.tsx",
+      "target": "file:lib/supabase/server.ts",
+      "type": "imports",
+      "label": "imports createClient",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/layout.tsx",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getProfileById",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/layout.tsx",
+      "target": "file:app/admin/(protected)/actions.ts",
+      "type": "imports",
+      "label": "imports signOut action",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/layout.tsx",
+      "target": "file:app/admin/(protected)/admin.css",
+      "type": "imports",
+      "label": "imports admin styles",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/actions.ts",
+      "target": "file:lib/supabase/server.ts",
+      "type": "imports",
+      "label": "imports createClient",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/actions.ts",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getUserRole",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/dashboard/page.tsx",
+      "target": "file:lib/supabase/server.ts",
+      "type": "imports",
+      "label": "imports createClient",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/dashboard/page.tsx",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getProfileById",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/me/route.ts",
+      "target": "file:lib/api/mobile-auth.ts",
+      "type": "imports",
+      "label": "imports getMobileUser",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/me/route.ts",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getProfileById",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/apply/route.ts",
+      "target": "file:lib/api/mobile-auth.ts",
+      "type": "imports",
+      "label": "imports getMobileUser",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/apply/route.ts",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getProfileById",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/apply/route.ts",
+      "target": "file:lib/db/index.ts",
+      "type": "imports",
+      "label": "imports db instance",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/apply/route.ts",
+      "target": "file:lib/db/schema.ts",
+      "type": "imports",
+      "label": "imports profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/profile/route.ts",
+      "target": "file:lib/api/mobile-auth.ts",
+      "type": "imports",
+      "label": "imports getMobileUser",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/profile/route.ts",
+      "target": "file:lib/db/index.ts",
+      "type": "imports",
+      "label": "imports db instance",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/auth/profile/route.ts",
+      "target": "file:lib/db/schema.ts",
+      "type": "imports",
+      "label": "imports profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "file:proxy.ts",
+      "target": "file:lib/supabase/middleware.ts",
+      "type": "imports",
+      "label": "imports updateSession",
+      "weight": 0.7
+    },
+    {
+      "source": "file:proxy.ts",
+      "target": "file:lib/db/queries.ts",
+      "type": "imports",
+      "label": "imports getUserRole",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/db/index.ts",
+      "target": "file:lib/db/schema.ts",
+      "type": "imports",
+      "label": "imports schema for Drizzle instance",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/db/queries.ts",
+      "target": "file:lib/db/index.ts",
+      "type": "imports",
+      "label": "imports db instance",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/db/queries.ts",
+      "target": "file:lib/db/schema.ts",
+      "type": "imports",
+      "label": "imports profiles table and types",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/admin/(protected)/actions.ts",
+      "target": "function:app/admin/(protected)/actions.ts:signInWithPassword",
+      "type": "contains",
+      "label": "contains signInWithPassword",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/admin/(protected)/actions.ts",
+      "target": "function:app/admin/(protected)/actions.ts:signOut",
+      "type": "contains",
+      "label": "contains signOut",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/supabase/server.ts",
+      "target": "function:lib/supabase/server.ts:createClient",
+      "type": "contains",
+      "label": "contains createClient",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/supabase/client.ts",
+      "target": "function:lib/supabase/client.ts:createClient",
+      "type": "contains",
+      "label": "contains createClient",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/supabase/middleware.ts",
+      "target": "function:lib/supabase/middleware.ts:updateSession",
+      "type": "contains",
+      "label": "contains updateSession",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/api/mobile-auth.ts",
+      "target": "function:lib/api/mobile-auth.ts:getMobileUser",
+      "type": "contains",
+      "label": "contains getMobileUser",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/db/queries.ts",
+      "target": "function:lib/db/queries.ts:getProfileById",
+      "type": "contains",
+      "label": "contains getProfileById",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/db/queries.ts",
+      "target": "function:lib/db/queries.ts:getUserRole",
+      "type": "contains",
+      "label": "contains getUserRole",
+      "weight": 1.0
+    },
+    {
+      "source": "file:proxy.ts",
+      "target": "function:proxy.ts:proxy",
+      "type": "contains",
+      "label": "contains proxy function",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/auth/me/route.ts",
+      "target": "endpoint:app/api/auth/me/route.ts:GET",
+      "type": "contains",
+      "label": "defines GET endpoint",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/auth/apply/route.ts",
+      "target": "endpoint:app/api/auth/apply/route.ts:POST",
+      "type": "contains",
+      "label": "defines POST endpoint",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/auth/profile/route.ts",
+      "target": "endpoint:app/api/auth/profile/route.ts:PATCH",
+      "type": "contains",
+      "label": "defines PATCH endpoint",
+      "weight": 1.0
+    },
+    {
+      "source": "function:app/admin/(protected)/actions.ts:signInWithPassword",
+      "target": "function:lib/supabase/server.ts:createClient",
+      "type": "calls",
+      "label": "creates Supabase client for auth",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/admin/(protected)/actions.ts:signInWithPassword",
+      "target": "function:lib/db/queries.ts:getUserRole",
+      "type": "calls",
+      "label": "checks admin role after auth",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/admin/(protected)/actions.ts:signOut",
+      "target": "function:lib/supabase/server.ts:createClient",
+      "type": "calls",
+      "label": "creates Supabase client for signout",
+      "weight": 0.8
+    },
+    {
+      "source": "function:proxy.ts:proxy",
+      "target": "function:lib/supabase/middleware.ts:updateSession",
+      "type": "calls",
+      "label": "refreshes auth session",
+      "weight": 0.8
+    },
+    {
+      "source": "function:proxy.ts:proxy",
+      "target": "function:lib/db/queries.ts:getUserRole",
+      "type": "calls",
+      "label": "checks user role for admin routes",
+      "weight": 0.8
+    },
+    {
+      "source": "endpoint:app/api/auth/me/route.ts:GET",
+      "target": "function:lib/api/mobile-auth.ts:getMobileUser",
+      "type": "calls",
+      "label": "validates mobile bearer token",
+      "weight": 0.8
+    },
+    {
+      "source": "endpoint:app/api/auth/me/route.ts:GET",
+      "target": "function:lib/db/queries.ts:getProfileById",
+      "type": "calls",
+      "label": "fetches user profile",
+      "weight": 0.8
+    },
+    {
+      "source": "endpoint:app/api/auth/apply/route.ts:POST",
+      "target": "function:lib/api/mobile-auth.ts:getMobileUser",
+      "type": "calls",
+      "label": "validates mobile bearer token",
+      "weight": 0.8
+    },
+    {
+      "source": "endpoint:app/api/auth/apply/route.ts:POST",
+      "target": "function:lib/db/queries.ts:getProfileById",
+      "type": "calls",
+      "label": "checks current role",
+      "weight": 0.8
+    },
+    {
+      "source": "endpoint:app/api/auth/profile/route.ts:PATCH",
+      "target": "function:lib/api/mobile-auth.ts:getMobileUser",
+      "type": "calls",
+      "label": "validates mobile bearer token",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/db/schema.ts",
+      "target": "table:supabase/migrations/001_profiles_and_trigger.sql:profiles",
+      "type": "defines_schema",
+      "label": "Drizzle schema mirrors SQL migration",
+      "weight": 0.8
+    },
+    {
+      "source": "config:drizzle.config.ts",
+      "target": "file:lib/db/schema.ts",
+      "type": "configures",
+      "label": "points to schema file",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:app/layout.tsx",
+      "type": "configures",
+      "label": "configures TypeScript compilation",
+      "weight": 0.6
+    },
+    {
+      "source": "config:postcss.config.mjs",
+      "target": "file:app/globals.css",
+      "type": "configures",
+      "label": "processes CSS with Tailwind",
+      "weight": 0.6
+    },
+    {
+      "source": "document:docs/mobile-auth.md",
+      "target": "file:app/api/auth/me/route.ts",
+      "type": "documents",
+      "label": "documents /api/auth/me endpoint",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/mobile-auth.md",
+      "target": "file:app/api/auth/apply/route.ts",
+      "type": "documents",
+      "label": "documents /api/auth/apply endpoint",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/mobile-auth.md",
+      "target": "file:app/api/auth/profile/route.ts",
+      "type": "documents",
+      "label": "documents /api/auth/profile endpoint",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:app/api/auth/apply/route.ts:POST",
+      "target": "file:lib/db/schema.ts",
+      "type": "writes_to",
+      "label": "updates profile fields in profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "endpoint:app/api/auth/profile/route.ts:PATCH",
+      "target": "file:lib/db/schema.ts",
+      "type": "writes_to",
+      "label": "updates profile fields in profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "function:lib/db/queries.ts:getProfileById",
+      "target": "file:lib/db/schema.ts",
+      "type": "reads_from",
+      "label": "reads from profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "function:lib/db/queries.ts:getUserRole",
+      "target": "file:lib/db/schema.ts",
+      "type": "reads_from",
+      "label": "reads role from profiles table",
+      "weight": 0.7
+    },
+    {
+      "source": "config:.env.local",
+      "target": "file:lib/db/index.ts",
+      "type": "configures",
+      "label": "provides POSTGRES_URL",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.local",
+      "target": "file:lib/supabase/server.ts",
+      "type": "configures",
+      "label": "provides SUPABASE_URL and ANON_KEY",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.local",
+      "target": "file:lib/supabase/client.ts",
+      "type": "configures",
+      "label": "provides NEXT_PUBLIC_SUPABASE_URL and ANON_KEY",
+      "weight": 0.6
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:presentation",
+      "name": "Presentation",
+      "description": "UI pages, layouts, components, and styles — everything the user sees and interacts with.",
+      "nodeIds": [
+        "file:app/layout.tsx",
+        "file:app/page.tsx",
+        "file:app/globals.css",
+        "file:app/unauthorized/page.tsx",
+        "file:app/admin/login/page.tsx",
+        "file:app/admin/login/LoginForm.tsx",
+        "file:app/admin/login/login.css",
+        "file:app/admin/(protected)/layout.tsx",
+        "file:app/admin/(protected)/admin.css",
+        "file:app/admin/(protected)/dashboard/page.tsx"
+      ]
+    },
+    {
+      "id": "layer:api",
+      "name": "API",
+      "description": "REST API route handlers serving the mobile apps (Client, Chef, Driver) with authentication, profile management, and role applications.",
+      "nodeIds": [
+        "file:app/api/auth/me/route.ts",
+        "file:app/api/auth/apply/route.ts",
+        "file:app/api/auth/profile/route.ts",
+        "endpoint:app/api/auth/me/route.ts:GET",
+        "endpoint:app/api/auth/apply/route.ts:POST",
+        "endpoint:app/api/auth/profile/route.ts:PATCH"
+      ]
+    },
+    {
+      "id": "layer:business-logic",
+      "name": "Business Logic",
+      "description": "Server actions and middleware handling authentication flows, role-based access control, and request routing.",
+      "nodeIds": [
+        "file:app/admin/(protected)/actions.ts",
+        "file:proxy.ts",
+        "file:lib/api/mobile-auth.ts"
+      ]
+    },
+    {
+      "id": "layer:auth",
+      "name": "Auth Infrastructure",
+      "description": "Supabase client factories and session management for both server-side (cookies) and mobile (JWT) authentication strategies.",
+      "nodeIds": [
+        "file:lib/supabase/server.ts",
+        "file:lib/supabase/client.ts",
+        "file:lib/supabase/middleware.ts"
+      ]
+    },
+    {
+      "id": "layer:data",
+      "name": "Data",
+      "description": "Database schema, queries, connection management, and SQL migrations. Implements the layered separation of concerns pattern.",
+      "nodeIds": [
+        "file:lib/db/schema.ts",
+        "file:lib/db/queries.ts",
+        "file:lib/db/index.ts",
+        "table:supabase/migrations/001_profiles_and_trigger.sql:profiles"
+      ]
+    },
+    {
+      "id": "layer:config",
+      "name": "Configuration",
+      "description": "Project configuration files for Next.js, TypeScript, Drizzle, PostCSS, ESLint, and environment variables.",
+      "nodeIds": [
+        "config:drizzle.config.ts",
+        "config:next.config.ts",
+        "config:tsconfig.json",
+        "config:postcss.config.mjs",
+        "config:eslint.config.mjs",
+        "config:package.json",
+        "config:.env.local"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "Project documentation including the README, mobile auth API docs, and agent configuration files.",
+      "nodeIds": [
+        "document:README.md",
+        "document:docs/mobile-auth.md",
+        "document:AGENTS.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview & Configuration",
+      "description": "Start with the project manifest and configuration to understand the tech stack: Next.js 16, Supabase, Drizzle ORM, Tailwind CSS v4, and Zod for validation.",
+      "nodeIds": ["config:package.json", "config:tsconfig.json", "config:next.config.ts", "document:README.md"]
+    },
+    {
+      "order": 2,
+      "title": "Application Entry Point",
+      "description": "The root layout sets up Geist fonts, global CSS, and the HTML structure. This wraps every page in the application.",
+      "nodeIds": ["file:app/layout.tsx", "file:app/globals.css"]
+    },
+    {
+      "order": 3,
+      "title": "Database Schema & Migrations",
+      "description": "The data layer defines the profiles table with RBAC roles (client, chef, driver, admin). The SQL migration creates the table, RLS policies, and auto-profile creation trigger. The Drizzle schema mirrors this structure in TypeScript.",
+      "nodeIds": ["file:lib/db/schema.ts", "table:supabase/migrations/001_profiles_and_trigger.sql:profiles", "file:lib/db/index.ts"]
+    },
+    {
+      "order": 4,
+      "title": "Data Access Layer",
+      "description": "The queries file provides reusable read operations: getProfileById for full profile fetching and getUserRole for lightweight role checks. These are consumed by both the admin UI and the API layer.",
+      "nodeIds": ["file:lib/db/queries.ts"]
+    },
+    {
+      "order": 5,
+      "title": "Supabase Auth Infrastructure",
+      "description": "Three Supabase client factories serve different contexts: server.ts for Server Components (cookie-based), client.ts for Client Components (browser-based), and middleware.ts for session refresh in the proxy layer.",
+      "nodeIds": ["file:lib/supabase/server.ts", "file:lib/supabase/client.ts", "file:lib/supabase/middleware.ts"]
+    },
+    {
+      "order": 6,
+      "title": "Request Proxy & Route Protection",
+      "description": "The proxy.ts file replaces Next.js middleware. It refreshes auth sessions, guards /admin/* routes (redirecting unauthenticated users to login and non-admins to /unauthorized), and redirects logged-in admins away from the login page.",
+      "nodeIds": ["file:proxy.ts", "file:app/unauthorized/page.tsx"]
+    },
+    {
+      "order": 7,
+      "title": "Admin Authentication Flow",
+      "description": "The login page renders a glassmorphism-styled form. The LoginForm client component uses React 19's useActionState to call the signInWithPassword server action, which validates credentials, authenticates via Supabase, and verifies the admin role before redirecting.",
+      "nodeIds": ["file:app/admin/login/page.tsx", "file:app/admin/login/LoginForm.tsx", "file:app/admin/(protected)/actions.ts"]
+    },
+    {
+      "order": 8,
+      "title": "Admin Dashboard Shell",
+      "description": "The protected admin layout double-checks auth and role, then renders a sidebar with navigation (Dashboard, Users, Chefs, Drivers, Orders) and user profile display. The dashboard page shows placeholder stat cards.",
+      "nodeIds": ["file:app/admin/(protected)/layout.tsx", "file:app/admin/(protected)/dashboard/page.tsx"]
+    },
+    {
+      "order": 9,
+      "title": "Mobile API Layer",
+      "description": "Three REST endpoints serve the mobile apps: GET /api/auth/me (profile bootstrap), POST /api/auth/apply (role application), PATCH /api/auth/profile (profile updates). All use JWT Bearer token auth via getMobileUser.",
+      "nodeIds": ["file:lib/api/mobile-auth.ts", "file:app/api/auth/me/route.ts", "file:app/api/auth/apply/route.ts", "file:app/api/auth/profile/route.ts"]
+    },
+    {
+      "order": 10,
+      "title": "API Documentation",
+      "description": "The mobile-auth.md doc covers the complete mobile auth flow, all API endpoints with request/response formats, and integration guides for Flutter and React Native.",
+      "nodeIds": ["document:docs/mobile-auth.md"]
+    }
+  ]
+}

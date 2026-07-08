@@ -1,0 +1,36 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'file:app/page.tsx' has no edges (orphan)",
+    "Node 'file:app/unauthorized/page.tsx' has no edges (orphan)",
+    "Node 'config:next.config.ts' has no edges (orphan)",
+    "Node 'config:eslint.config.mjs' has no edges (orphan)",
+    "Node 'config:package.json' has no edges (orphan)",
+    "Node 'document:README.md' has no edges (orphan)",
+    "Node 'document:AGENTS.md' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 45,
+    "totalEdges": 62,
+    "totalLayers": 7,
+    "tourSteps": 10,
+    "nodeTypes": {
+      "file": 22,
+      "config": 7,
+      "document": 3,
+      "table": 1,
+      "function": 9,
+      "endpoint": 3
+    },
+    "edgeTypes": {
+      "imports": 26,
+      "contains": 12,
+      "calls": 10,
+      "defines_schema": 1,
+      "configures": 6,
+      "documents": 3,
+      "writes_to": 2,
+      "reads_from": 2
+    }
+  }
+}

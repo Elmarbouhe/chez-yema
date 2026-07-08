@@ -1,0 +1,1 @@
+GRAPH_DIR=/Users/yahiaelmarbouh/yahyaWork/MARVIA/apps/chez-yemma npx vite --host 127.0.0.1
