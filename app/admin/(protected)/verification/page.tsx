@@ -7,8 +7,17 @@ export const revalidate = 0; // Force dynamic rendering on admin pages
  * Admin Verification Desk Page.
  * Lists all pending cuisto/driver applications for review.
  */
-export default async function VerificationPage() {
-  const pendingApps = await getPendingApplications();
+export default async function VerificationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; city?: string }>;
+}) {
+  const params = await searchParams;
+  const page = params.page ? parseInt(params.page) : 1;
+  const search = params.search || '';
+  const city = params.city || '';
+
+  const pendingAppsData = await getPendingApplications({ page, perPage: 10, search, city });
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -19,7 +28,7 @@ export default async function VerificationPage() {
         </p>
       </div>
  
-      <VerificationTable initialApplications={pendingApps} />
+      <VerificationTable initialApplications={pendingAppsData} />
     </div>
   );
 }

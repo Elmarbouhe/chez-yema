@@ -4,6 +4,7 @@ export const applyRoleSchema = z.object({
   role: z.enum(['cuisto', 'driver'], {
     message: "Role must be 'cuisto' or 'driver'.",
   }),
+  city: z.string().min(1, { message: 'City is required.' }),
   documents: z.object({
     identity_url: z.string().url({ message: 'A valid identity document URL is required.' }),
     certification_url: z.string().url().optional(),

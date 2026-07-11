@@ -27,6 +27,7 @@ export const appRoleStatusEnum = pgEnum('app_role_status', ['pending', 'active',
 export const profiles = pgTable('profiles', {
   id: uuid('id').primaryKey(),
   role: roleEnum('role').notNull().default('client'),
+  email: varchar('email', { length: 255 }),
   fullName: varchar('full_name', { length: 255 }),
   phone: varchar('phone', { length: 30 }),
   avatarUrl: text('avatar_url'),

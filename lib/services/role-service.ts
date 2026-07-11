@@ -1,6 +1,6 @@
 import { eq, and } from 'drizzle-orm';
 import { db } from '../db';
-import { userRoles, roleAuditLog, type AppRole } from '../db/schema';
+import { userRoles, roleAuditLog, profiles, type AppRole } from '../db/schema';
 
 export class RoleServiceError extends Error {
   constructor(public code: string, message: string) {
@@ -16,12 +16,18 @@ export const RoleService = {
   /**
    * Submits a new or updated application for a role.
    */
-  async applyForRole(userId: string, role: AppRole, documents: any) {
+  async applyForRole(userId: string, role: AppRole, documents: any, city: string) {
     if (role === 'client' || role === 'admin') {
       throw new RoleServiceError('INVALID_ROLE', 'Cannot apply for client or admin roles.');
     }
 
     return db.transaction(async (tx) => {
+      // Update user's profile with the provided city
+      await tx
+        .update(profiles)
+        .set({ city, updatedAt: new Date() })
+        .where(eq(profiles.id, userId));
+
       // Check if user already has an application/assignment for this role
       const existing = await tx
         .select()

@@ -48,11 +48,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { role, documents } = parsed.data;
-
+  const { role, documents, city } = parsed.data;
+  
   try {
     // 4. Submit application via RoleService
-    const result = await RoleService.applyForRole(user.id, role, documents);
+    const result = await RoleService.applyForRole(user.id, role, documents, city);
     const statusCode = 'reapplied' in result ? 200 : 201;
 
     return NextResponse.json(result, { status: statusCode });

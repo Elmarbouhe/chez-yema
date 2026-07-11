@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, ilike, or, sql } from 'drizzle-orm';
 import { db } from './index';
 import { profiles, userRoles, type Profile, type Role, type UserRole, type AppRole } from './schema';
 
@@ -61,7 +61,38 @@ export async function getUserRolesMatrix(userId: string): Promise<UserRole[]> {
 /**
  * Fetch all pending role applications with applicant profiles.
  */
-export async function getPendingApplications() {
+export async function getPendingApplications(params?: { page?: number; perPage?: number; search?: string; city?: string }) {
+  const page = params?.page ?? 1;
+  const perPage = params?.perPage ?? 10;
+  const search = params?.search ?? '';
+  const city = params?.city ?? '';
+  const offset = (page - 1) * perPage;
+
+  const conditions = [eq(userRoles.status, 'pending')];
+
+  if (search) {
+    conditions.push(
+      or(
+        ilike(profiles.fullName, `%${search}%`),
+        ilike(profiles.email, `%${search}%`)
+      )!
+    );
+  }
+
+  if (city) {
+    conditions.push(eq(profiles.city, city));
+  }
+
+  const finalWhere = and(...conditions);
+
+  const [countResult] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(userRoles)
+    .leftJoin(profiles, eq(userRoles.userId, profiles.id))
+    .where(finalWhere);
+
+  const total = Number(countResult.count);
+
   const result = await db
     .select({
       userRole: userRoles,
@@ -69,12 +100,20 @@ export async function getPendingApplications() {
     })
     .from(userRoles)
     .leftJoin(profiles, eq(userRoles.userId, profiles.id))
-    .where(eq(userRoles.status, 'pending'));
+    .where(finalWhere)
+    .limit(perPage)
+    .offset(offset);
 
-  return result.map((r) => ({
-    ...r.userRole,
-    profile: r.profile,
-  }));
+  return {
+    data: result.map((r) => ({
+      ...r.userRole,
+      profile: r.profile,
+    })),
+    total,
+    page,
+    perPage,
+    totalPages: Math.ceil(total / perPage),
+  };
 }
 
 /**
