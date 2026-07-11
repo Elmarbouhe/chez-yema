@@ -1,47 +1,105 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
-import { getUserRole } from '@/lib/db/queries';
+
+/**
+ * Decode JWT payload on the fly.
+ * Safe for Edge and Node.js runtimes.
+ */
+function decodeJwt(token: string): any {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * proxy.ts — Next.js 16 replacement for middleware.ts
  *
  * Responsibilities:
- * 1. Refresh Supabase auth session cookies on every matched request.
- * 2. Guard /admin/* routes — unauthenticated users → /admin/login.
- * 3. Guard /admin/* routes — authenticated non-admins → /unauthorized.
+ * 1. Refresh Supabase auth session cookies on matched requests.
+ * 2. Gate /api/* routes via Bearer JWT claims (without database calls).
+ * 3. Gate /admin/* routes via cookie session JWT claims (without database calls).
  *
  * NOTE: The `proxy` function name is required in Next.js 16.
- *       Using `middleware` as the export name is deprecated.
  */
 export async function proxy(request: NextRequest) {
-  const { supabaseResponse, user } = await updateSession(request);
+  const { supabaseResponse, user, accessToken } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  // ── Admin route protection ────────────────────────────────────────────────
+  // ─── API Routes Gating ──────────────────────────────────────────────────────
+
+  if (pathname.startsWith('/api')) {
+    // Skip gating for shared auth endpoints (apply / me handle their own context)
+    if (pathname.startsWith('/api/auth')) {
+      return supabaseResponse;
+    }
+
+    const authHeader = request.headers.get('Authorization');
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Missing token' },
+        { status: 401 }
+      );
+    }
+
+    const payload = decodeJwt(token);
+    const roles: string[] = payload?.roles ?? [];
+
+    // Enforce role prefixes
+    if (pathname.startsWith('/api/client') && !roles.includes('client')) {
+      return NextResponse.json({ error: 'Forbidden: Client role required' }, { status: 401 });
+    }
+    if (pathname.startsWith('/api/cuisto') && !roles.includes('cuisto')) {
+      return NextResponse.json({ error: 'Forbidden: Cuisto role required' }, { status: 401 });
+    }
+    if (pathname.startsWith('/api/driver') && !roles.includes('driver')) {
+      return NextResponse.json({ error: 'Forbidden: Driver role required' }, { status: 401 });
+    }
+
+    return supabaseResponse;
+  }
+
+  // ─── Admin Route Protection ─────────────────────────────────────────────────
 
   const isAdminRoute = pathname.startsWith('/admin');
-  // Allow the login page itself to be accessed without a session
   const isLoginPage = pathname === '/admin/login';
 
   if (isAdminRoute && !isLoginPage) {
     // No session → redirect to login
-    if (!user) {
+    if (!user || !accessToken) {
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('redirectTo', pathname);
       return NextResponse.redirect(loginUrl);
     }
 
-    // Has session → check role
-    const role = await getUserRole(user.id);
-    if (role !== 'admin') {
+    // Decode JWT from session cookie to check admin role without DB query
+    const payload = decodeJwt(accessToken);
+    const roles: string[] = payload?.roles ?? [];
+
+    if (!roles.includes('admin')) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   }
 
-  // If the user is logged in and hits the login page, redirect to dashboard
-  if (isLoginPage && user) {
-    const role = await getUserRole(user.id);
-    if (role === 'admin') {
+  // If user is already an admin and hits login, redirect to dashboard
+  if (isLoginPage && user && accessToken) {
+    const payload = decodeJwt(accessToken);
+    const roles: string[] = payload?.roles ?? [];
+
+    if (roles.includes('admin')) {
       return NextResponse.redirect(new URL('/admin/dashboard', request.url));
     }
   }

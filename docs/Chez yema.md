@@ -4,13 +4,26 @@ Scope: Beta MVP (Marrakech Launch) Ecosystem: 3 Mobile Apps (Client, Chef, Drive
 
 1. The Additive Identity System (RBAC) & Localization
 
-At the core of Chez Yema is an additive Role-Based Access Control (RBAC) system managed via Supabase Auth Custom Claims, combined with a multi-language user preference system.
+At the core of Chez Yema is an additive Role-Based Access Control (RBAC) system managed via Supabase Auth Custom Access Token Claims hook, combined with a multi-language user preference system.
 
-Base Role: Every single user who registers (via Email or Phone) joins the platform as a Client. During onboarding, their preferred_language (English or French) is saved.
+### DB Schema and Lifecycle Statuses
+Role assignments are stored in the append-only `user_roles` table, which maps a `user_id` to a specific role (`client`, `cuisto`, `driver`, `admin`) with a corresponding status state:
+- `pending`: Application received and undergoing review.
+- `active`: Application approved. Role privileges granted.
+- `suspended`: Temporarily disabled by an administrator.
+- `rejected`: Application denied. Users may choose to re-apply.
 
-Upgrades: A client can apply to become a Chef (cuisto) or a Driver.
+All status transitions are tracked in the append-only `role_audit_log` table.
 
-Additive Logic: If approved, the new role is appended to their identity. A user can be just a ['client'], a ['client', 'cuisto'], or even ['client', 'cuisto', 'driver'] simultaneously.
+### Additive JWT Custom Claims Hook
+When a user authenticates, Supabase Auth runs our custom PostgreSQL hook `custom_access_token_hook` in the database. This function automatically fetches all **active** roles for the user from `user_roles` and packages them into the JWT claims payload under the `roles` array (e.g., `["client", "cuisto"]`). 
+
+- **Base Role**: Every registering user is automatically granted the active `client` role.
+- **Additive Upgrades**: Users can apply for additional roles (`cuisto`, `driver`). When approved, the hook automatically aggregates all active roles into their access token. Suspended or rejected roles are immediately excluded.
+
+### Gateway Proxy Gating
+A high-performance reverse proxy (`proxy.ts` / Next.js middleware) parses the JWT claims at the edge without querying the database, blocking requests to `/api/*` and `/admin/*` routes if the required claims are not present.
+
 
 2. Application Workflows
 

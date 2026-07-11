@@ -37,3 +37,6 @@ Key Takeaway
 Next.js Admin uses lib/supabase/server.ts and lib/supabase/middleware.ts to manage Cookies.
 Mobile APIs use lib/api/mobile-auth.ts to validate Bearer Tokens.
 Roles (client, chef, driver, admin) are strictly enforced at the database query level for mobile, and at the middleware level for the admin panel.
+
+TO CREATE THE ADMINE
+ npx tsx scripts/create_admin.js your-email@example.com YourPassword123!

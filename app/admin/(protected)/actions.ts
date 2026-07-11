@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import { getUserRole } from '@/lib/db/queries';
+import { getUserActiveRoles } from '@/lib/db/queries';
 
 // ─── Validation Schema ────────────────────────────────────────────────────────
 
@@ -53,8 +53,8 @@ export async function signInWithPassword(
   }
 
   // 3. Verify admin role
-  const role = await getUserRole(data.user.id);
-  if (role !== 'admin') {
+  const activeRoles = await getUserActiveRoles(data.user.id);
+  if (!activeRoles.includes('admin')) {
     // Sign them back out — they authenticated but are not an admin
     await supabase.auth.signOut();
     return {

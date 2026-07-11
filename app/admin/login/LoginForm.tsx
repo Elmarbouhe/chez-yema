@@ -2,6 +2,11 @@
 
 import { useActionState } from 'react';
 import { signInWithPassword, type SignInState } from '@/app/admin/(protected)/actions';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2, AlertCircle } from 'lucide-react';
 
 export default function LoginForm() {
   const [state, action, pending] = useActionState<SignInState, FormData>(
@@ -10,21 +15,21 @@ export default function LoginForm() {
   );
 
   return (
-    <form action={action} className="login-form" noValidate>
+    <form action={action} className="space-y-5" noValidate>
       {/* Global error message */}
       {state?.message && (
-        <div className="form-error-banner" role="alert" aria-live="polite">
-          <span className="error-icon">⚠</span>
-          {state.message}
-        </div>
+        <Alert variant="destructive" className="bg-destructive/10 text-destructive border-destructive/20">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <AlertDescription className="text-xs font-semibold">{state.message}</AlertDescription>
+        </Alert>
       )}
 
       {/* Email */}
-      <div className="form-group">
-        <label htmlFor="email" className="form-label">
+      <div className="space-y-2">
+        <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Email address
-        </label>
-        <input
+        </Label>
+        <Input
           id="email"
           name="email"
           type="email"
@@ -33,21 +38,21 @@ export default function LoginForm() {
           required
           disabled={pending}
           aria-describedby={state?.errors?.email ? 'email-error' : undefined}
-          className={`form-input ${state?.errors?.email ? 'input-error' : ''}`}
+          className={state?.errors?.email ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}
         />
         {state?.errors?.email && (
-          <p id="email-error" className="field-error">
+          <p id="email-error" className="text-xs text-destructive font-medium mt-1">
             {state.errors.email[0]}
           </p>
         )}
       </div>
 
       {/* Password */}
-      <div className="form-group">
-        <label htmlFor="password" className="form-label">
+      <div className="space-y-2">
+        <Label htmlFor="password" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Password
-        </label>
-        <input
+        </Label>
+        <Input
           id="password"
           name="password"
           type="password"
@@ -58,31 +63,31 @@ export default function LoginForm() {
           aria-describedby={
             state?.errors?.password ? 'password-error' : undefined
           }
-          className={`form-input ${state?.errors?.password ? 'input-error' : ''}`}
+          className={state?.errors?.password ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}
         />
         {state?.errors?.password && (
-          <p id="password-error" className="field-error">
+          <p id="password-error" className="text-xs text-destructive font-medium mt-1">
             {state.errors.password[0]}
           </p>
         )}
       </div>
 
       {/* Submit */}
-      <button
+      <Button
         type="submit"
         disabled={pending}
         id="sign-in-btn"
-        className="btn-primary"
+        className="w-full mt-6 h-10 font-bold"
       >
         {pending ? (
           <>
-            <span className="spinner" aria-hidden="true" />
-            Signing in…
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+            <span>Signing in…</span>
           </>
         ) : (
           'Sign in'
         )}
-      </button>
+      </Button>
     </form>
   );
 }

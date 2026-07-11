@@ -1,30 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getMobileUser } from '@/lib/api/mobile-auth';
-import { getProfileById } from '@/lib/db/queries';
+import { getProfileById, getUserRolesMatrix } from '@/lib/db/queries';
 
 /**
  * GET /api/auth/me
  *
- * Returns the authenticated user's profile.
- * Used by all three mobile apps (Client, Chef, Driver) to bootstrap
- * the app after sign-in.
+ * Returns the authenticated user's profile and roles matrix.
+ * Used by all three mobile apps to bootstrap the app after sign-in.
  *
  * Headers required:
  *   Authorization: Bearer <supabase_access_token>
- *
- * Response 200:
- *   {
- *     id: string,
- *     email: string,
- *     role: 'client' | 'chef' | 'driver' | 'admin',
- *     full_name: string | null,
- *     phone: string | null,
- *     avatar_url: string | null,
- *     city: string | null
- *   }
- *
- * Response 401: { error: string }
- * Response 404: { error: string }  ← profile row missing (run SQL migration)
  */
 export async function GET(request: NextRequest) {
   // 1. Validate token
@@ -45,15 +30,24 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 3. Return merged user data
+  // 3. Fetch user roles matrix
+  const roles = await getUserRolesMatrix(user.id);
+
+  // 4. Return merged user data
   return NextResponse.json({
     id: user.id,
     email: user.email,
-    role: profile.role,
     full_name: profile.fullName,
     phone: profile.phone,
     avatar_url: profile.avatarUrl,
     city: profile.city,
     created_at: profile.createdAt,
+    roles: roles.map((r) => ({
+      role: r.role,
+      status: r.status,
+      applied_at: r.appliedAt,
+      reviewed_at: r.reviewedAt,
+      rejection_reason: r.rejectionReason,
+    })),
   });
 }
